@@ -7,18 +7,21 @@ internal static class EmailService
     private const string InboxUrl = "https://inboxkitten.com/inbox/";
     private const string HosterPrefix = "@inboxkitten.com";
 
-    internal static async Task<User?> CreateEmailAsync(User user)
+    internal static async Task<User> CreateEmailAsync()
     {
-        string email = $"{user.FirstName}_{user.LastName}{user.Age}{HosterPrefix}";
-        string inbox = $"{InboxUrl}{user.FirstName}_{user.LastName}{user.Age}/list";
+        const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        Random rnd = new();
+        string firstName = new(Enumerable.Repeat(chars, rnd.Next(5, 8)).Select(s => s[rnd.Next(s.Length)]).ToArray());
+        string lastName = new(Enumerable.Repeat(chars, rnd.Next(5, 12)).Select(s => s[rnd.Next(s.Length)]).ToArray());
+        int age = new Random().Next(1, 99);
 
-        user.Email = email;
-        user.Inbox = inbox;
+        string mail = $"{firstName}_{lastName}{age}";
+        string email = $"{mail}{HosterPrefix}";
+        string inbox = $"{InboxUrl}{mail}/list";
+
         await GetAsync(inbox, allowRedirection: true);
 
-        Console.WriteLine($"{DateTime.Now} Email {email} created!");
-
-        return user;
+        return new() { FirstName = firstName, LastName = lastName, Age = age, Email = email, Inbox = inbox };
     }
 
     private static CookieCollection Cookies = new();
@@ -36,7 +39,7 @@ internal static class EmailService
                 request.UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.159 Safari/537.36";
                 //"Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/63.0.3239.132 Safari/537.36";//"Mozilla/5.0 (Windows; U; WIndows NT 6.1; ru; rv:1.9.2.3) Gecko/20100401 Firefox/4.0 (.NET CLR 3.5.30729)";
                 request.CookieContainer = new CookieContainer();
-                foreach (Cookie entry in Cookies)
+                foreach(Cookie entry in Cookies)
                 {
                     request.CookieContainer.Add(entry);
                 }
@@ -60,7 +63,7 @@ internal static class EmailService
                 reader.Close();
                 DataStream.Close();
 
-                foreach (Cookie cook in response.Cookies)
+                foreach(Cookie cook in response.Cookies)
                 {
                     //MessageBox.Show(Convert.ToString(cook));
                     Cookies.Add(cook);
@@ -70,7 +73,7 @@ internal static class EmailService
 
                 return ServerResponse;
             }
-            catch (Exception ex)
+            catch(Exception ex)
             {
                 return null;
             }
@@ -90,7 +93,7 @@ internal static class EmailService
                 request.Headers.Add("X-Requested-With", "XMLHttpRequest");
                 //"Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/63.0.3239.132 Safari/537.36";//"Mozilla/5.0 (Windows; U; WIndows NT 6.1; ru; rv:1.9.2.3) Gecko/20100401 Firefox/4.0 (.NET CLR 3.5.30729)";
                 request.CookieContainer = new CookieContainer();
-                foreach (Cookie entry in Cookies)
+                foreach(Cookie entry in Cookies)
                 {
                     request.CookieContainer.Add(entry);
                 }
@@ -103,7 +106,7 @@ internal static class EmailService
                 StreamReader reader = new(DataStream);
                 string ServerResponse = reader.ReadToEnd();
 
-                foreach (Cookie cook in response.Cookies)
+                foreach(Cookie cook in response.Cookies)
                 {
                     Cookies.Add(cook);
                 }
@@ -114,7 +117,7 @@ internal static class EmailService
 
                 return ServerResponse;
             }
-            catch (Exception ex)
+            catch(Exception ex)
             {
                 return null;
             }
