@@ -149,6 +149,7 @@ class Programm
         tmTimerCheck.Start();
 
         Console.ReadKey();
+        Console.ReadKey();
     }
 
     static void TmTimerCheck_Elapsed(object? sender, System.Timers.ElapsedEventArgs e)
